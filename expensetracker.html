@@ -4,153 +4,272 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Expense Tracker</title>
-
     <style>
-  body {
-        background: #5398bacc;
-        font-family: Arial;
-      }
-        .box{ 
-         width: 400px;
-        margin: 10px ;
-        background: lightgoldenrodyellow;
-        padding: 20px;
-        border-radius: 10px;
-        
-            
+        :root {
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --primary: #10b981;
+            --primary-hover: #059669;
+            --secondary-bg: #f1f5f9;
+            --secondary-hover: #e2e8f0;
+            --danger-text: #ef4444;
+            --danger-hover-bg: #fef2f2;
         }
 
-           
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
 
-         h1 {
-        text-align: center ;
-        font-family: Cambria, Cochin, Georgia, Times, 'Times New Roman', serif;
-      }
-      input {
-        width: 300px;
-        padding: 10px;
-        box-sizing: border-box;
-        margin: 5px; 
-        font-size: 20px;
-      }
-      button {
-        width: 100px;
-        padding: 10px; 
-        background-color: lightgreen ; 
-        color: black;
-      }
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
 
+        .box {
+            width: 100%;
+            max-width: 420px;
+            background: var(--card-bg);
+            padding: 32px;
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.01);
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            letter-spacing: -0.025em;
+            color: var(--text-main);
+        }
+
+        .sign-out-btn {
+            background: transparent;
+            color: var(--text-muted);
+            border: 1px solid var(--border-color);
+            padding: 6px 12px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .sign-out-btn:hover {
+            color: var(--danger-text);
+            border-color: #fecaca;
+            background-color: var(--danger-hover-bg);
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            margin-bottom: 20px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px 14px;
+            font-size: 0.95rem;
+            color: var(--text-main);
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            outline: none;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        input::placeholder {
+            color: #94a3b8;
+        }
+
+        input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
+        }
+
+        .button-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 12px 16px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: #ffffff;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .btn-secondary {
+            background-color: var(--secondary-bg);
+            color: var(--text-main);
+        }
+
+        .btn-secondary:hover {
+            background-color: var(--secondary-hover);
+        }
+
+        #expenseList {
+            margin-top: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        #expenseList:not(:empty) {
+            padding-top: 20px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .expense-card {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 16px;
+            background-color: var(--bg-color);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            animation: fadeIn 0.25s ease-out;
+        }
+
+        .expense-title {
+            font-weight: 500;
+            font-size: 0.95rem;
+            color: var(--text-main);
+        }
+
+        .expense-amount {
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: var(--primary-hover);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
     </style>
 </head>
-
 <body>
 
-    <br><br><br><br><br><br><br>
-<center>
     <div class="box">
-
-        <h1>Expenses</h1>
-
-  <input type="date" id="date"><br>
- <input type="text" id="title" placeholder="Reason for expense"><br>
-<input type="number" id="amount" placeholder="Amount"><br>
-
-    <button onclick="logExpenses()" >Input Expenses</button>
-        <button onclick="viewExpenses()">View Expenses</button><br>
-     <button onclick="deletecookie()">Sign Out</button>
-        <div id="expenseList">
-
+        <div class="header">
+            <h1>Expenses</h1>
+            <button class="sign-out-btn" onclick="deletecookie()">Sign Out</button>
         </div>
-         
-     </div>
 
-</center>
-    
- 
-   <script>
-    function deletecookie(){
-          var cookies =  document.cookie.split(";")
-          var cookies1= cookies[0]
-          var cookies2= cookies[1]
-            document.cookie= `${cookies1}; expires = Thu,01 Jan 1970 00:00:00 UTC; `
-            document.cookie= `${cookies2};expires = Thu,01 Jan 1970 00:00:00 UTC; `
-            window.location.href = "/"
-            console.log(document.cookie) 
-          }
-   
-           
-    var today = new Date()
+        <div class="form-group">
+            <input type="date" id="date">
+            <input type="text" id="title" placeholder="Reason for expense">
+            <input type="number" id="amount" placeholder="Amount ($)" step="0.01">
+        </div>
 
-    var year = today.getFullYear()
-    var month = today.getMonth() + 1
-    var day = today.getDate()
+        <div class="button-group">
+            <button class="btn btn-primary" onclick="logExpenses()">Add Expense</button>
+            <button class="btn btn-secondary" onclick="viewExpenses()">View All</button>
+        </div>
 
-    var todaysDate = year + "-" + month + "-" + day
- document.getElementById("date").value = todaysDate
-  
+        <div id="expenseList"></div>
+    </div>
 
-  async function logExpenses(){
-var titleInput = document.getElementById("title").value
-        var amountInput = document.getElementById("amount").value
-        var card = document.createElement("div")
- var title = document.createElement("p")
-        title.textContent = titleInput
- var amount = document.createElement("p")
-        amount.textContent = amountInput
-        card.appendChild(title)
-        card.appendChild(amount)
-        document.getElementById("expenseList").appendChild(card)
- 
-
- var date = document.getElementById("date").value
-       
-           
-        
-        
-
-
-       
-  var title2 = document.getElementById('title').value
- var amount2 = document.getElementById('amount').value
-  var expenseObject = {
-                "title": title2,
-                "amount": amount2
-            }
-console.log(expenseObject)
-       
-   var jsonObject = {
-         "date": date,
-            "expenses": expenseObject
+    <script>
+        function deletecookie() {
+            var cookies = document.cookie.split(";");
+            var cookies1 = cookies[0];
+            var cookies2 = cookies[1];
+            document.cookie = `${cookies1}; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;`;
+            document.cookie = `${cookies2}; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;`;
+            window.location.href = "/";
         }
-console.log(jsonObject)
-document.getElementById("title").value = ""
-        document.getElementById("amount").value = ""
-        await fetch("/logExpenses",{
 
- "method": "POST",
+        // Format today's date properly as YYYY-MM-DD so the date input accepts it
+        var today = new Date();
+        var year = today.getFullYear();
+        var month = String(today.getMonth() + 1).padStart(2, '0');
+        var day = String(today.getDate()).padStart(2, '0');
+        document.getElementById("date").value = `${year}-${month}-${day}`;
 
-            "headers": {
-         "Content-Type": "application/json"
-            },
+        async function logExpenses() {
+            var titleInput = document.getElementById("title").value.trim();
+            var amountInput = document.getElementById("amount").value.trim();
+            var date = document.getElementById("date").value;
 
-            "body": JSON.stringify(jsonObject)
+            if (!titleInput || !amountInput) {
+                alert("Please enter both a reason and an amount.");
+                return;
+            }
 
-        })
+            // Create clean UI card for the newly added expense
+            var card = document.createElement("div");
+            card.className = "expense-card";
 
-    }
- 
-    function viewExpenses(){
+            var title = document.createElement("span");
+            title.className = "expense-title";
+            title.textContent = titleInput;
 
-    window.location.href = "/viewexpenses"
+            var amount = document.createElement("span");
+            amount.className = "expense-amount";
+            amount.textContent = "$" + parseFloat(amountInput).toFixed(2);
 
-} 
+            card.appendChild(title);
+            card.appendChild(amount);
+            document.getElementById("expenseList").prepend(card);
 
-function logout(){
+            var jsonObject = {
+                "date": date,
+                "expenses": {
+                    "title": titleInput,
+                    "amount": amountInput
+                }
+            };
 
-}
+            document.getElementById("title").value = "";
+            document.getElementById("amount").value = "";
 
+            await fetch("/logExpenses", {
+                "method": "POST",
+                "headers": {
+                    "Content-Type": "application/json"
+                },
+                "body": JSON.stringify(jsonObject)
+            });
+        }
 
-</script>
+        function viewExpenses() {
+            window.location.href = "/viewexpenses";
+        }
+    </script>
 
 </body>
 </html>

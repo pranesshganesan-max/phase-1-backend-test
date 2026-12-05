@@ -4,330 +4,529 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>View Expenses</title>
-
     <style>
+        :root {
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --primary: #10b981;
+            --primary-hover: #059669;
+            --secondary-bg: #f1f5f9;
+            --secondary-hover: #e2e8f0;
+            --danger-text: #ef4444;
+            --danger-hover-bg: #fef2f2;
+        }
 
-         body {
-        background: #5398bacc;
-        font-family: Arial;
-      }
-    .box{
-         width: 450px;
-        margin: 40px auto;
-        background: lightgoldenrodyellow;
-        padding: 20px;
-        border-radius: 10px;
-    }
-         h1 {
-        text-align: center ;
-        font-family: Cambria, Cochin, Georgia, Times, 'Times New Roman', serif;
-      }
-      input {
-        width: 300px;
-        height: 50px;
-        padding: 10px;
-        box-sizing: border-box;
-        margin: 5px; 
-        padding: 5px;
-      }
-      button {
-        height: 50px;
-        width: 300px;
-        padding: 10px; 
-        background-color: lightgreen ; 
-        color: black;
-      }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
 
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 40px 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 540px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .box {
+            width: 100%;
+            background: var(--card-bg);
+            padding: 32px;
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.01);
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            letter-spacing: -0.025em;
+            color: var(--text-main);
+        }
+
+        .sign-out-btn {
+            background: transparent;
+            color: var(--text-muted);
+            border: 1px solid var(--border-color);
+            padding: 6px 12px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .sign-out-btn:hover {
+            color: var(--danger-text);
+            border-color: #fecaca;
+            background-color: var(--danger-hover-bg);
+        }
+
+        .date-row {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        input[type="date"] {
+            width: 100%;
+            padding: 11px 14px;
+            font-size: 0.95rem;
+            color: var(--text-main);
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            outline: none;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        input[type="date"]:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
+        }
+
+        .btn {
+            padding: 11px 16px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: #ffffff;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .btn-secondary {
+            background-color: var(--secondary-bg);
+            color: var(--text-main);
+        }
+
+        .btn-secondary:hover {
+            background-color: var(--secondary-hover);
+        }
+
+        .filter-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .chart-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .chart-wrapper {
+            margin-top: 24px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        #total {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--primary-hover);
+            text-align: center;
+            padding: 6px 0;
+        }
+
+        #total:empty {
+            display: none;
+        }
+
+        #expenseList {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .expense-card {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 16px;
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+        }
+
+        .expense-info {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .expense-title {
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: var(--text-main);
+        }
+
+        .expense-amount {
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: var(--primary-hover);
+        }
+
+        .expense-actions {
+            display: flex;
+            gap: 6px;
+        }
+
+        .action-btn {
+            padding: 6px 12px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            background-color: var(--secondary-bg);
+            color: var(--text-main);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .action-btn:hover {
+            background-color: var(--secondary-hover);
+        }
+
+        .delete-btn {
+            color: var(--danger-text);
+            background-color: var(--danger-hover-bg);
+            border-color: #fecaca;
+        }
+
+        .delete-btn:hover {
+            background-color: #fee2e2;
+        }
     </style>
 </head>
-
 <body>
-    <br><br><br><br><br><br><br><br>
-<center>
-    <div   class="box">
-       <h1>View Expenses</h1>
-      <input type="date" id="date"><br>
-       <button onclick="sendExpenses()">View Expenses</button><br>
-       <button onclick="changeView('daily')">Todays Spending</button><br>
-<button onclick="changeView('weekly')">Weeks spending</button><br>
-<button onclick="changeView('monthly')">Months spending</button>
-<button onclick="Weeklychart()">Weekly Chart</button><br>
-<button onclick="Monthlychart()">Monthly Chart</button>
-<div>
-  <canvas id="myChart"></canvas>
-</div>
-        
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script> 
+
+    <div class="container">
+        <div class="box">
+            <div class="header">
+                <h1>View Expenses</h1>
+                <button class="sign-out-btn" onclick="deletecookie()">Sign Out</button>
+            </div>
+
+            <div class="date-row">
+                <input type="date" id="date">
+                <button class="btn btn-primary" onclick="sendExpenses()">View Date</button>
+            </div>
+
+            <div class="filter-grid">
+                <button class="btn btn-secondary" onclick="changeView('daily')">Today</button>
+                <button class="btn btn-secondary" onclick="changeView('weekly')">This Week</button>
+                <button class="btn btn-secondary" onclick="changeView('monthly')">This Month</button>
+            </div>
+
+            <div class="chart-grid">
+                <button class="btn btn-secondary" onclick="Weeklychart()">Weekly Chart</button>
+                <button class="btn btn-secondary" onclick="Monthlychart()">Monthly Chart</button>
+            </div>
+
+            <div class="chart-wrapper">
+                <canvas id="myChart"></canvas>
+            </div>
+        </div>
+
+        <div id="total"></div>
+        <div id="expenseList"></div>
     </div>
 
- <div id="expenseList"></div>
- <div id="total"></div>
-</center>
-   <button onclick="deletecookie()">Sign Out</button> 
-
-
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script>
-           var ctx = document.getElementById('myChart');
-async  function Monthlychart(){
-  var today = new Date()
-var todaysyear = today.getFullYear()
-var data = await sendExpenses(todaysyear + "-01-01", todaysyear + "-12-31", "monthly")
-let y = []
+        var ctx = document.getElementById('myChart');
+        var activeChart = null;
 
-for(i = 1; i <= 12; i = i + 1){
-    y.push(0)
-}
+        function renderChart(type, labels, datasetLabel, values) {
+            if (activeChart) {
+                activeChart.destroy();
+            }
 
-for(i = 0; i < data.expenses.length; i= i+1){
-var month = new Date(data.dates[i]).getMonth()
-
-    y[month] = y[month] + parseFloat(data.expenses[i].amount)
-
-}
-new Chart(ctx, {
-    type: 'bar',
-    data: {
-      labels: ['Janurary', 'Feburary', 'March', 'April', 'May', 'June',
-         'July', 'August', 'September', 'October', 'November','December'],
-      datasets: [{
-        label: 'Expenses',
-        data: y,
-        borderWidth: 1
-      }]
-    },
-    options: {
-      scales: {
-        y: {
-          beginAtZero: true
+            activeChart = new Chart(ctx, {
+                type: type,
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: datasetLabel,
+                        data: values,
+                        backgroundColor: 'rgba(16, 185, 129, 0.25)',
+                        borderColor: '#10b981',
+                        borderWidth: 1.5,
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
         }
-      }
-    }
-  });
-}
-  
 
-async function  Weeklychart(){
-        var today =  new Date() 
-        var todaysyear = today.getFullYear()
- var data = await sendExpenses( todaysyear + "-01-01", todaysyear + "-12-31", "weekly")
-       console.log(todaysyear)
-                
-var firstdate = new Date(todaysyear, 0, 1)
-     console.log(firstdate)
-     console.log(firstdate.getDay)
-    let x = []
-    for(i=1;i<= 52;i=i+1){
-       x.push("Week "+i)
-    }
-   let y = []
+        async function Monthlychart() {
+            var today = new Date();
+            var todaysyear = today.getFullYear();
+            var data = await sendExpenses(todaysyear + "-01-01", todaysyear + "-12-31", "monthly");
+            let y = new Array(12).fill(0);
 
-for(i = 1; i <= 52; i = i + 1){
-    y.push(0)
-}
-for(i = 0; i < data.expenses.length; i= i+1){
+            for (let i = 0; i < data.expenses.length; i++) {
+                var month = new Date(data.dates[i]).getMonth();
+                if (month >= 0 && month < 12) {
+                    y[month] += parseFloat(data.expenses[i].amount) || 0;
+                }
+            }
 
-    var week = Math.floor((new Date(data.dates[i]) - firstdate) / (604800000)
-    )
-
- y[week] = y[week] + parseFloat(data.expenses[i].amount);
-
-}
- new Chart(ctx, {
-    type: 'bar',
-    data: {
-      labels: x,
-      datasets: [{
-        label: 'Expenses  Weekly',
-        data: y,
-        borderWidth: 1
-      }]
-    },
-    options: {
-      scales: {
-        y: {
-          beginAtZero: true
+            renderChart(
+                'bar',
+                ['January', 'February', 'March', 'April', 'May', 'June',
+                 'July', 'August', 'September', 'October', 'November', 'December'],
+                'Monthly Expenses ($)',
+                y
+            );
         }
-      }
-    }
-  });
 
+        async function Weeklychart() {
+            var today = new Date();
+            var todaysyear = today.getFullYear();
+            var data = await sendExpenses(todaysyear + "-01-01", todaysyear + "-12-31", "weekly");
 
-}
- 
+            var firstdate = new Date(todaysyear, 0, 1);
+            let x = [];
+            for (let i = 1; i <= 52; i++) {
+                x.push("W" + i);
+            }
+            let y = new Array(52).fill(0);
 
+            for (let i = 0; i < data.expenses.length; i++) {
+                var week = Math.floor((new Date(data.dates[i]) - firstdate) / 604800000);
+                var clampedWeek = Math.max(0, Math.min(51, week));
+                y[clampedWeek] += parseFloat(data.expenses[i].amount) || 0;
+            }
 
+            renderChart('bar', x, 'Weekly Expenses ($)', y);
+        }
 
-          function deletecookie(){
-          var cookies =  document.cookie.split(";")
-          var cookies1= cookies[0]
-          var cookies2= cookies[1]
-            document.cookie= `${cookies1}; expires = Thu,01 Jan 1970 00:00:00 UTC; `
-            document.cookie= `${cookies2};expires = Thu,01 Jan 1970 00:00:00 UTC;`
-            window.location.href = "/"
-            console.log(document.cookie) 
-          }
+        function deletecookie() {
+            var cookies = document.cookie.split(";");
+            var cookies1 = cookies[0];
+            var cookies2 = cookies[1];
+            document.cookie = `${cookies1}; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;`;
+            document.cookie = `${cookies2}; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;`;
+            window.location.href = "/";
+        }
 
+        var today = new Date();
+        var year = today.getFullYear();
+        var month = String(today.getMonth() + 1).padStart(2, '0');
+        var day = String(today.getDate()).padStart(2, '0');
+        document.getElementById("date").value = `${year}-${month}-${day}`;
 
+        async function changeView(view) {
+            var now = new Date();
+            var startDate = now;
+            var endDate = now;
 
+            if (view === "daily") {
+                startDate = now;
+                endDate = now;
+            }
 
+            if (view === "weekly") {
+                var currentDay = now.getDay();
+                var startOfWeek = new Date(now);
+                startOfWeek.setDate(now.getDate() - ((currentDay + 6) % 7));
 
+                var endOfWeek = new Date(startOfWeek);
+                endOfWeek.setDate(startOfWeek.getDate() + 6);
 
-        var today = new Date()
+                startDate = startOfWeek;
+                endDate = endOfWeek;
+            }
 
-        var year = today.getFullYear()
-        var month = today.getMonth() + 1
-        var day = today.getDate()
+            if (view === "monthly") {
+                startDate = new Date(now.getFullYear(), now.getMonth(), 1);
+                endDate = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+            }
 
-        var todaysDate = year + "-" + month + "-" + day
+            var start = startDate.getFullYear() + "-" +
+                ("0" + (startDate.getMonth() + 1)).slice(-2) + "-" +
+                ("0" + startDate.getDate()).slice(-2);
 
-        document.getElementById("date").value = todaysDate
-     async function changeView(view){
-var today = new Date()
- var startDate = ""
-    var endDate =""
-if(view === "daily"){
-     startDate = today
-        endDate = today
-    }
+            var end = endDate.getFullYear() + "-" +
+                ("0" + (endDate.getMonth() + 1)).slice(-2) + "-" +
+                ("0" + endDate.getDate()).slice(-2);
 
- if(view === "weekly"){
-        var day = today.getDay()
-    var startOfWeek = new Date()
+            await sendExpenses(start, end, view);
+        }
 
-        startOfWeek.setDate(today.getDate() - ((day + 6) % 7))
+        async function sendExpenses(start, end, view) {
+            var username = localStorage.getItem("username");
+            var date = document.getElementById("date").value;
 
-     var endOfWeek = new Date(startOfWeek)
-        endOfWeek.setDate(startOfWeek.getDate() + 6)
-
-         startDate = startOfWeek
-        endDate = endOfWeek
-    }
-
-    if(view === "monthly"){
-    startDate = new Date(today.getFullYear(), today.getMonth(), 1)
-        endDate = new Date(today.getFullYear(), today.getMonth() + 1, 0)
-    }
-          var start = startDate.getFullYear() + "-" +
-  ("0" + (startDate.getMonth() + 1)).slice(-2) + "-" +
-    ("0" + startDate.getDate()).slice(-2)
-
-var end = endDate.getFullYear() + "-" +
-    ("0" + (endDate.getMonth() + 1)).slice(-2) + "-" +
-    ("0" + endDate.getDate()).slice(-2)
- await sendExpenses(start, end,view)
-}
-
- async function sendExpenses(start,end,view){
-
-            var username = localStorage.getItem("username")
-
-            var date = document.getElementById("date").value
-            if(start === undefined || end === undefined){
-                start = date
-                     end = date
-}
+            if (start === undefined || end === undefined) {
+                start = date;
+                end = date;
+            }
 
             var jsonObject = {
                 "username": username,
-                 "start": start,
-                 "end": end
-            }
+                "start": start,
+                "end": end
+            };
 
-            var response = await fetch("/sendExpenses",{
+            var response = await fetch("/sendExpenses", {
                 "method": "POST",
                 "headers": {
                     "Content-Type": "application/json"
                 },
                 "body": JSON.stringify(jsonObject)
-            })
+            });
 
-            var data = await response.json()
-                  
-            document.getElementById("expenseList").innerHTML = ""
-            document.getElementById("total").innerText = ""
-             if(view !== undefined){
+            var data = await response.json();
 
-    var total = 0
+            document.getElementById("expenseList").innerHTML = "";
+            document.getElementById("total").innerText = "";
 
-    for(var i = 0; i < data.expenses.length; i = i + 1){
-        total = total + parseFloat(data.expenses[i].amount)
-    }
-
-    document.getElementById("total").innerText = total + " is the " + view + " total"
-      console.log( total + " is the " + view + " total")
-    
-}
-
-            var total = 0
-
-            for(var i = 0; i < data.expenses.length; i = i + 1){
- 
-var card = document.createElement("div")
-
-var title = document.createElement("p")
-title.textContent = data.expenses[i].title
-
-var amount = document.createElement("p")
-amount.textContent = data.expenses[i].amount
-
-var deleteBtn = document.createElement("button")
-deleteBtn.textContent = "Delete"
-
-deleteBtn.addEventListener("click", async function(event) {
-    event.target.parentElement.style.display = "none"
-
-    let content = event.target.parentElement.children[0].innerText
-    let amount = event.target.parentElement.children[1].innerText
-    let date = document.getElementById("date").value
-
-    var jsonObject = {
-        date: date,
-        title: content,
-        amount: amount
-    }
-
-    await fetch("/deleteExpense", {
-        method: "POST",
-        headers: {"Content-Type": "application/json"},
-        body: JSON.stringify(jsonObject)
-    })
-})
-
-var editBtn = document.createElement("button")
-editBtn.textContent = "Edit"
-editBtn.addEventListener("click", async function(event) {
-    var oldTitle = event.target.parentElement.children[0].innerText
-    var oldAmount = event.target.parentElement.children[1].innerText
- var titleInput = prompt("Write the new expense title")
-    var amountInput = prompt("Write the new amount")
-event.target.parentElement.children[0].innerText = titleInput
-    event.target.parentElement.children[1].innerText = amountInput
-
-    var jsonObject = {
-        date: document.getElementById("date").value,
-        oldTitle: oldTitle,
-        oldAmount: oldAmount,
-        title: titleInput,
-        amount: amountInput
-    }
-
-    await fetch("/editExpense", {
-        method: "POST",
-        headers: {"Content-Type": "application/json"},
-        body: JSON.stringify(jsonObject)
-    })
-})
-card.appendChild(title)
-card.appendChild(amount)
-card.appendChild(editBtn)
-card.appendChild(deleteBtn)
-document.getElementById("expenseList").appendChild(card)
-total = total + parseFloat(data.expenses[i].amount)
+            var total = 0;
+            for (var i = 0; i < data.expenses.length; i++) {
+                total += parseFloat(data.expenses[i].amount) || 0;
             }
-// document.getElementById("total").innerText = total + " is the daily total"
 
+            if (view !== undefined) {
+                document.getElementById("total").innerText = "$" + total.toFixed(2) + " — " + view + " total";
+            }
+
+            for (var i = 0; i < data.expenses.length; i++) {
+                var card = document.createElement("div");
+                card.className = "expense-card";
+
+                var info = document.createElement("div");
+                info.className = "expense-info";
+
+                var title = document.createElement("p");
+                title.className = "expense-title";
+                title.textContent = data.expenses[i].title;
+
+                var amount = document.createElement("p");
+                amount.className = "expense-amount";
+                amount.textContent = data.expenses[i].amount;
+
+                info.appendChild(title);
+                info.appendChild(amount);
+
+                var actions = document.createElement("div");
+                actions.className = "expense-actions";
+
+                var editBtn = document.createElement("button");
+                editBtn.className = "action-btn";
+                editBtn.textContent = "Edit";
+                editBtn.addEventListener("click", async function(event) {
+                    var currentCard = event.target.closest(".expense-card");
+                    var titleEl = currentCard.querySelector(".expense-title");
+                    var amountEl = currentCard.querySelector(".expense-amount");
+
+                    var oldTitle = titleEl.innerText;
+                    var oldAmount = amountEl.innerText;
+
+                    var titleInput = prompt("Write the new expense title", oldTitle);
+                    var amountInput = prompt("Write the new amount", oldAmount);
+
+                    if (titleInput === null || amountInput === null) return;
+
+                    titleEl.innerText = titleInput;
+                    amountEl.innerText = amountInput;
+
+                    var jsonObject = {
+                        date: document.getElementById("date").value,
+                        oldTitle: oldTitle,
+                        oldAmount: oldAmount,
+                        title: titleInput,
+                        amount: amountInput
+                    };
+
+                    await fetch("/editExpense", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify(jsonObject)
+                    });
+                });
+
+                var deleteBtn = document.createElement("button");
+                deleteBtn.className = "action-btn delete-btn";
+                deleteBtn.textContent = "Delete";
+                deleteBtn.addEventListener("click", async function(event) {
+                    var currentCard = event.target.closest(".expense-card");
+                    let content = currentCard.querySelector(".expense-title").innerText;
+                    let amountVal = currentCard.querySelector(".expense-amount").innerText;
+                    let currentDate = document.getElementById("date").value;
+
+                    currentCard.style.display = "none";
+
+                    var jsonObject = {
+                        date: currentDate,
+                        title: content,
+                        amount: amountVal
+                    };
+
+                    await fetch("/deleteExpense", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify(jsonObject)
+                    });
+                });
+
+                actions.appendChild(editBtn);
+                actions.appendChild(deleteBtn);
+
+                card.appendChild(info);
+                card.appendChild(actions);
+
+                document.getElementById("expenseList").appendChild(card);
+            }
+
+            return data;
         }
-
     </script>
 
 </body>
