@@ -165,24 +165,45 @@ console.log(expenseDatabaseArray)
     res.send("Expenses saved")
 
 })
+
 app.post("/sendExpenses", function(req,res){
-
+var dates=[]
+var expenses =[]
     var username = req.body.username
-    var date = req.body.date 
-    
- var expenseDatabaseFile = fs.readFileSync(databasePath,"utf-8")
- var expenseDatabaseArray = JSON.parse(expenseDatabaseFile)
-     for(var i = 0; i < expenseDatabaseArray.length; i = i + 1){
+ var start = req.body.start
+    var end = req.body.end
+var expenseDatabaseFile = fs.readFileSync(databasePath,"utf-8")
+    var expenseDatabaseArray = JSON.parse(expenseDatabaseFile)
+var expenese = []
+for(var i = 0; i < expenseDatabaseArray.length; i = i + 1){
+if(username === expenseDatabaseArray[i].username){
 
-        if(
-            username === expenseDatabaseArray[i].username &&   date === expenseDatabaseArray[i].date
-        ){
+ var expenseDate = expenseDatabaseArray[i].date
 
-            res.json(expenseDatabaseArray[i])
+     var dateParts = expenseDate.split("-")
 
-            break
-        }
+ var formattedDate = dateParts[0] + "-" +
+               ("0" + dateParts[1]).slice(-2) + "-" +
+                ("0" + dateParts[2]).slice(-2)
+ if(formattedDate >= start && formattedDate <= end){
+
+                for(var x = 0; x < expenseDatabaseArray[i].expenses.length; x = x + 1){
+
+  expenese.push(expenseDatabaseArray[i].expenses[x])
+dates.push(expenseDatabaseArray[i].date)
+
+             }
+
     }
+
+        }
+
+    }
+
+    res.json({
+    expenses: expenese,
+    dates: dates
+})
 
 })
 

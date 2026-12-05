@@ -57,7 +57,7 @@
 
     <button onclick="logExpenses()" >Input Expenses</button>
         <button onclick="viewExpenses()">View Expenses</button><br>
-     <button onclick="Logout()">Sighn Out</button>
+     <button onclick="deletecookie()">Sign Out</button>
         <div id="expenseList">
 
         </div>
@@ -68,6 +68,16 @@
     
  
    <script>
+    function deletecookie(){
+          var cookies =  document.cookie.split(";")
+          var cookies1= cookies[0]
+          var cookies2= cookies[1]
+            document.cookie= `${cookies1}; expires = Thu,01 Jan 1970 00:00:00 UTC; `
+            document.cookie= `${cookies2};expires = Thu,01 Jan 1970 00:00:00 UTC; `
+            window.location.href = "/"
+            console.log(document.cookie) 
+          }
+   
            
     var today = new Date()
 

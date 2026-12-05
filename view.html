@@ -12,7 +12,7 @@
         font-family: Arial;
       }
     .box{
-         width: 400px;
+         width: 450px;
         margin: 40px auto;
         background: lightgoldenrodyellow;
         padding: 20px;
@@ -48,16 +48,129 @@
        <h1>View Expenses</h1>
       <input type="date" id="date"><br>
        <button onclick="sendExpenses()">View Expenses</button><br>
+       <button onclick="changeView('daily')">Todays Spending</button><br>
+<button onclick="changeView('weekly')">Weeks spending</button><br>
+<button onclick="changeView('monthly')">Months spending</button>
+<button onclick="Weeklychart()">Weekly Chart</button><br>
+<button onclick="Monthlychart()">Monthly Chart</button>
+<div>
+  <canvas id="myChart"></canvas>
+</div>
         
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script> 
     </div>
 
  <div id="expenseList"></div>
  <div id="total"></div>
 </center>
-   <button onclick="logout()">Sign Out</button> 
+   <button onclick="deletecookie()">Sign Out</button> 
 
 
     <script>
+           var ctx = document.getElementById('myChart');
+async  function Monthlychart(){
+  var today = new Date()
+var todaysyear = today.getFullYear()
+var data = await sendExpenses(todaysyear + "-01-01", todaysyear + "-12-31", "monthly")
+let y = []
+
+for(i = 1; i <= 12; i = i + 1){
+    y.push(0)
+}
+
+for(i = 0; i < data.expenses.length; i= i+1){
+var month = new Date(data.dates[i]).getMonth()
+
+    y[month] = y[month] + parseFloat(data.expenses[i].amount)
+
+}
+new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: ['Janurary', 'Feburary', 'March', 'April', 'May', 'June',
+         'July', 'August', 'September', 'October', 'November','December'],
+      datasets: [{
+        label: 'Expenses',
+        data: y,
+        borderWidth: 1
+      }]
+    },
+    options: {
+      scales: {
+        y: {
+          beginAtZero: true
+        }
+      }
+    }
+  });
+}
+  
+
+async function  Weeklychart(){
+        var today =  new Date() 
+        var todaysyear = today.getFullYear()
+ var data = await sendExpenses( todaysyear + "-01-01", todaysyear + "-12-31", "weekly")
+       console.log(todaysyear)
+                
+var firstdate = new Date(todaysyear, 0, 1)
+     console.log(firstdate)
+     console.log(firstdate.getDay)
+    let x = []
+    for(i=1;i<= 52;i=i+1){
+       x.push("Week "+i)
+    }
+   let y = []
+
+for(i = 1; i <= 52; i = i + 1){
+    y.push(0)
+}
+for(i = 0; i < data.expenses.length; i= i+1){
+
+    var week = Math.floor((new Date(data.dates[i]) - firstdate) / (604800000)
+    )
+
+ y[week] = y[week] + parseFloat(data.expenses[i].amount);
+
+}
+ new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: x,
+      datasets: [{
+        label: 'Expenses  Weekly',
+        data: y,
+        borderWidth: 1
+      }]
+    },
+    options: {
+      scales: {
+        y: {
+          beginAtZero: true
+        }
+      }
+    }
+  });
+
+
+}
+ 
+
+
+
+          function deletecookie(){
+          var cookies =  document.cookie.split(";")
+          var cookies1= cookies[0]
+          var cookies2= cookies[1]
+            document.cookie= `${cookies1}; expires = Thu,01 Jan 1970 00:00:00 UTC; `
+            document.cookie= `${cookies2};expires = Thu,01 Jan 1970 00:00:00 UTC;`
+            window.location.href = "/"
+            console.log(document.cookie) 
+          }
+
+
+
+
+
 
         var today = new Date()
 
@@ -68,15 +181,56 @@
         var todaysDate = year + "-" + month + "-" + day
 
         document.getElementById("date").value = todaysDate
- async function sendExpenses(){
+     async function changeView(view){
+var today = new Date()
+ var startDate = ""
+    var endDate =""
+if(view === "daily"){
+     startDate = today
+        endDate = today
+    }
+
+ if(view === "weekly"){
+        var day = today.getDay()
+    var startOfWeek = new Date()
+
+        startOfWeek.setDate(today.getDate() - ((day + 6) % 7))
+
+     var endOfWeek = new Date(startOfWeek)
+        endOfWeek.setDate(startOfWeek.getDate() + 6)
+
+         startDate = startOfWeek
+        endDate = endOfWeek
+    }
+
+    if(view === "monthly"){
+    startDate = new Date(today.getFullYear(), today.getMonth(), 1)
+        endDate = new Date(today.getFullYear(), today.getMonth() + 1, 0)
+    }
+          var start = startDate.getFullYear() + "-" +
+  ("0" + (startDate.getMonth() + 1)).slice(-2) + "-" +
+    ("0" + startDate.getDate()).slice(-2)
+
+var end = endDate.getFullYear() + "-" +
+    ("0" + (endDate.getMonth() + 1)).slice(-2) + "-" +
+    ("0" + endDate.getDate()).slice(-2)
+ await sendExpenses(start, end,view)
+}
+
+ async function sendExpenses(start,end,view){
 
             var username = localStorage.getItem("username")
 
             var date = document.getElementById("date").value
+            if(start === undefined || end === undefined){
+                start = date
+                     end = date
+}
 
             var jsonObject = {
                 "username": username,
-                "date": date
+                 "start": start,
+                 "end": end
             }
 
             var response = await fetch("/sendExpenses",{
@@ -88,8 +242,21 @@
             })
 
             var data = await response.json()
-
+                  
             document.getElementById("expenseList").innerHTML = ""
+            document.getElementById("total").innerText = ""
+             if(view !== undefined){
+
+    var total = 0
+
+    for(var i = 0; i < data.expenses.length; i = i + 1){
+        total = total + parseFloat(data.expenses[i].amount)
+    }
+
+    document.getElementById("total").innerText = total + " is the " + view + " total"
+      console.log( total + " is the " + view + " total")
+    
+}
 
             var total = 0
 
@@ -157,7 +324,7 @@ card.appendChild(deleteBtn)
 document.getElementById("expenseList").appendChild(card)
 total = total + parseFloat(data.expenses[i].amount)
             }
- document.getElementById("total").innerText = total + " is the monthly total"
+// document.getElementById("total").innerText = total + " is the daily total"
 
         }
 
